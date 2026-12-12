@@ -1,4 +1,5 @@
 import { analyze, SAMPLES } from "./engine.js";
+import { buildPolishPrompt, polishDraft } from "./ai.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) =>
@@ -14,6 +15,8 @@ function loadSample(key) {
   run();
 }
 
+let lastAnalysis = null;
+
 function run() {
   if (!$("title").value.trim() && !$("description").value.trim()) {
     $("result").hidden = false;
@@ -24,6 +27,7 @@ function run() {
     $("breakdown").innerHTML = ""; $("flags").innerHTML = "";
     $("draft").value = ""; $("approved").checked = false;
     $("copy").disabled = true; $("copied").textContent = "";
+    lastAnalysis = null; $("promptPreview").textContent = ""; $("polishStatus").textContent = "";
     return;
   }
   const job = { title: $("title").value, description: $("description").value,
@@ -32,6 +36,9 @@ function run() {
   const profile = { name: $("name").value,
     skills: $("skills").value.split(","), rate: Math.max(0, Number($("rate").value) || 0) };
   const r = analyze(job, profile);
+  lastAnalysis = { job, profile, fit: r.fit, flags: r.flags };
+  $("promptPreview").textContent = buildPolishPrompt(job, profile, r.fit, r.flags, r.draft);
+  $("polishStatus").textContent = "";
   $("result").hidden = false;
   $("verdict").textContent = r.verdict.call;
   $("verdict").className = r.verdict.call === "Skip" ? "skip" : r.verdict.call === "Bid" ? "bid" : "caution";
@@ -51,6 +58,27 @@ function run() {
 document.querySelectorAll("[data-sample]").forEach((b) =>
   b.addEventListener("click", () => loadSample(b.dataset.sample)));
 $("analyze").addEventListener("click", run);
+$("polish").addEventListener("click", async () => {
+  if (!lastAnalysis) { $("polishStatus").textContent = "Analyze a job first."; return; }
+  const prompt = buildPolishPrompt(lastAnalysis.job, lastAnalysis.profile,
+    lastAnalysis.fit, lastAnalysis.flags, $("draft").value);
+  $("promptPreview").textContent = prompt;
+  $("polish").disabled = true;
+  $("polishStatus").textContent = "Polishing...";
+  const r = await polishDraft({ apiKey: $("geminiKey").value, prompt });
+  $("polish").disabled = false;
+  if (r.ok) {
+    $("draft").value = r.text;
+    // AI output must pass the human gate again: reset approval.
+    $("approved").checked = false;
+    $("copy").disabled = true;
+    $("polishStatus").textContent = "AI polish applied. Review and edit it, then tick the approval box.";
+  } else {
+    $("polishStatus").textContent = r.reason === "no-key"
+      ? "Add your free Gemini key to polish. The template draft above already works without it."
+      : `AI polish unavailable (${r.reason}). Template draft kept, nothing lost.`;
+  }
+});
 $("approved").addEventListener("change", (e) => { $("copy").disabled = !e.target.checked; });
 $("copy").addEventListener("click", async () => {
   try {

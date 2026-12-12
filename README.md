@@ -31,6 +31,18 @@ proposal draft is generated from the job facts and your profile, labelled
 you confirm you reviewed and edited it. That human gate is the plan for
 when generated text is wrong: nothing reaches a client without your eyes.
 
+An optional AI polish layer (`src/ai.js`) can reword the draft with
+Google Gemini when the user pastes their own free API key. The prompt is
+built only from the job facts, the matched skills and the flags the rules
+found, with hard guardrails: never invent experience or results, keep the
+funded-milestone protection line, plain active voice, 180 words maximum.
+The exact prompt is shown in the page before and after the call. The key
+is sent in one browser request and never stored. If the call fails for
+any reason, the template draft stays untouched, and a successful polish
+resets the approval checkbox so the new text passes the human gate again.
+The prompt builder, response parser and fallback paths are unit tested
+with a mock fetch; the live model call needs the user's own key.
+
 ## Tools
 
 Vanilla JavaScript ES modules, HTML, CSS, Node's built-in test runner.

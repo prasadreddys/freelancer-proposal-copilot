@@ -42,6 +42,13 @@
     <h3>Proposal draft</h3>
     <p class="gate">AI draft. Check before sending. Nothing is sent automatically.</p>
     <textarea id="draft" rows="10"></textarea>
+    <div class="polish">
+      <label>Optional: polish wording with AI (your free Gemini key, used once, never stored)
+        <input id="geminiKey" type="password" autocomplete="off" placeholder="Paste key to enable polish"></label>
+      <button id="polish" type="button">Polish draft with AI</button>
+      <span id="polishStatus"></span>
+      <details><summary>Exact prompt sent to the model</summary><pre id="promptPreview"></pre></details>
+    </div>
     <label class="check"><input id="approved" type="checkbox"> I reviewed and edited this draft</label>
     <button id="copy" class="primary" disabled>Copy proposal</button>
     <span id="copied"></span>

@@ -31,3 +31,19 @@ test("unverified payment is flagged even with clean text", () => {
     budget: 100, paymentVerified: false, depositMade: false }, profile);
   assert.ok(r.flags.some((f) => f.id === "unverified"));
 });
+
+test("missing fields and negative numbers do not crash or inflate score", () => {
+  const r = analyze({}, {});
+  assert.ok(r.fit.total >= 0 && r.fit.total <= 100);
+  assert.match(r.draft, /your project/);
+  const neg = analyze({ title: "Web3 writing", description: "web3", budget: -500 },
+    { name: "  ", skills: ["web3", "web3", "ui/ux"], rate: -10 });
+  assert.ok(neg.fit.total <= 100);
+  assert.match(neg.draft, /I am there/);
+});
+
+test("symbol skills match tokenised job text", () => {
+  const r = analyze({ title: "UI/UX designer", description: "ui ux work, deadline 3 days", budget: 100 },
+    { skills: ["ui/ux"], rate: 10 });
+  assert.deepEqual(r.fit.matchedSkills, ["ui/ux"]);
+});

@@ -26,8 +26,8 @@ const FLAG_RULES = [
     why: "Artificial urgency pushes you to bid before checking the client." },
 ];
 
-export function findRedFlags(job) {
-  const text = `${job.title}\n${job.description}`;
+export function findRedFlags(job = {}) {
+  const text = `${job.title || ""}\n${job.description || ""}`;
   const flags = [];
   for (const rule of FLAG_RULES) {
     const match = text.match(rule.pattern);
@@ -45,14 +45,14 @@ export function findRedFlags(job) {
 
 const words = (s) => new Set(String(s || "").toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean));
 
-export function fitScore(job, profile) {
-  const jobWords = words(`${job.title} ${job.description}`);
-  const skills = (profile.skills || []).map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const matched = skills.filter((s) => s.split(/\s+/).every((w) => jobWords.has(w)));
+export function fitScore(job = {}, profile = {}) {
+  const jobWords = words(`${job.title || ""} ${job.description || ""}`);
+  const skills = [...new Set((profile.skills || []).map((s) => String(s).trim().toLowerCase()).filter(Boolean))];
+  const matched = skills.filter((s) => { const t = [...words(s)]; return t.length > 0 && t.every((w) => jobWords.has(w)); });
   const skillsScore = skills.length ? Math.round(50 * matched.length / skills.length) : 0;
 
   let budgetScore = 10;
-  const budget = Number(job.budget) || 0, rate = Number(profile.rate) || 0;
+  const budget = Math.max(0, Number(job.budget) || 0), rate = Math.max(0, Number(profile.rate) || 0);
   if (budget > 0 && rate > 0) budgetScore = budget >= rate * 5 ? 25 : budget >= rate * 2 ? 18 : budget >= rate ? 10 : 3;
 
   const desc = String(job.description || "");
@@ -81,11 +81,12 @@ export function verdict(fit, flags) {
   return { call: "Skip", reason: "Weak fit for your profile. Save the bid for a better match." };
 }
 
-export function proposalDraft(job, profile, fit) {
-  const name = profile.name || "there";
+export function proposalDraft(job = {}, profile = {}, fit = { matchedSkills: [] }) {
+  const name = String(profile.name || "").trim() || "there";
+  const title = String(job.title || "").trim() || "your project";
   const skills = fit.matchedSkills.length ? fit.matchedSkills.join(", ") : "the skills this project needs";
   return [
-    `Hi, I am ${name}. Your project "${job.title}" matches my work in ${skills}.`,
+    `Hi, I am ${name}. Your project "${title}" matches my work in ${skills}.`,
     ``,
     `I would start by confirming the exact deliverable and deadline with you, then share a first draft for your review before final delivery. You get clear updates at each step, and I only start once a milestone is funded on the platform, which protects both of us.`,
     ``,
@@ -95,7 +96,7 @@ export function proposalDraft(job, profile, fit) {
   ].join("\n");
 }
 
-export function analyze(job, profile) {
+export function analyze(job = {}, profile = {}) {
   const flags = findRedFlags(job);
   const fit = fitScore(job, profile);
   return { flags, fit, verdict: verdict(fit, flags), draft: proposalDraft(job, profile, fit) };

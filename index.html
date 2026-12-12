@@ -16,7 +16,7 @@
     <h2>Your profile</h2>
     <label>Name <input id="name" value="Prasad"></label>
     <label>Skills (comma separated) <input id="skills" value="web3, content writing, defi, smart contracts, research"></label>
-    <label>Your rate (per hour) <input id="rate" type="number" value="10"></label>
+    <label>Your rate (per hour) <input id="rate" type="number" min="0" value="10"></label>
   </section>
   <section class="card">
     <h2>Job post</h2>
@@ -27,7 +27,7 @@
     </div>
     <label>Title <input id="title"></label>
     <label>Description <textarea id="description" rows="7"></textarea></label>
-    <label>Budget <input id="budget" type="number"></label>
+    <label>Budget <input id="budget" type="number" min="0"></label>
     <label class="check"><input id="paymentVerified" type="checkbox"> Client payment verified</label>
     <label class="check"><input id="depositMade" type="checkbox"> Deposit / milestone funded</label>
     <button id="analyze" class="primary">Analyze job</button>

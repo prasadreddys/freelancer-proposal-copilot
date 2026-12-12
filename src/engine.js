@@ -111,5 +111,5 @@ export const SAMPLES = {
     budget: 2000, paymentVerified: false, depositMade: false },
   poorFit: { title: "Logo and brand identity for a restaurant chain",
     description: "Need a full logo suite, menu design and brand guidelines delivered in 2 weeks.",
-    budget: 150, paymentVerified: true, depositMade: false },
+    budget: 30, paymentVerified: true, depositMade: false },
 };

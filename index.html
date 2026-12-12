@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelancer Proposal Copilot</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Freelancer Proposal Copilot</h1>
+  <p>Paste a job post. Get a fit score, a scam check, and a proposal draft that stays behind your approval.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Your profile</h2>
+    <label>Name <input id="name" value="Prasad"></label>
+    <label>Skills (comma separated) <input id="skills" value="web3, content writing, defi, smart contracts, research"></label>
+    <label>Your rate (per hour) <input id="rate" type="number" value="10"></label>
+  </section>
+  <section class="card">
+    <h2>Job post</h2>
+    <div class="samples">
+      <button data-sample="good">Good job sample</button>
+      <button data-sample="scam">Scam job sample</button>
+      <button data-sample="poorFit">Poor-fit sample</button>
+    </div>
+    <label>Title <input id="title"></label>
+    <label>Description <textarea id="description" rows="7"></textarea></label>
+    <label>Budget <input id="budget" type="number"></label>
+    <label class="check"><input id="paymentVerified" type="checkbox"> Client payment verified</label>
+    <label class="check"><input id="depositMade" type="checkbox"> Deposit / milestone funded</label>
+    <button id="analyze" class="primary">Analyze job</button>
+  </section>
+  <section class="card" id="result" hidden>
+    <h2>Verdict: <span id="verdict"></span></h2>
+    <p id="verdictReason"></p>
+    <h3>Fit score: <span id="fitTotal"></span>/100</h3>
+    <ul id="breakdown"></ul>
+    <h3>Red flags</h3>
+    <ul id="flags"></ul>
+    <h3>Proposal draft</h3>
+    <p class="gate">AI draft. Check before sending. Nothing is sent automatically.</p>
+    <textarea id="draft" rows="10"></textarea>
+    <label class="check"><input id="approved" type="checkbox"> I reviewed and edited this draft</label>
+    <button id="copy" class="primary" disabled>Copy proposal</button>
+    <span id="copied"></span>
+  </section>
+</main>
+<footer>Built for Edvinci AI Hackathon 2026. Rules decide flags and score, so the tool works even when an AI API is down.</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

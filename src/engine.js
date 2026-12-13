@@ -84,9 +84,11 @@ export function verdict(fit, flags) {
 export function proposalDraft(job = {}, profile = {}, fit = { matchedSkills: [] }) {
   const name = String(profile.name || "").trim() || "there";
   const title = String(job.title || "").trim() || "your project";
-  const skills = fit.matchedSkills.length ? fit.matchedSkills.join(", ") : "the skills this project needs";
+  const opening = fit.matchedSkills.length
+    ? `Hi, I am ${name}. Your project "${title}" matches my work in ${fit.matchedSkills.join(", ")}.`
+    : `Hi, I am ${name}. I saw your project "${title}" and want to be upfront about fit before quoting.`;
   return [
-    `Hi, I am ${name}. Your project "${title}" matches my work in ${skills}.`,
+    opening,
     ``,
     `I would start by confirming the exact deliverable and deadline with you, then share a first draft for your review before final delivery. You get clear updates at each step, and I only start once a milestone is funded on the platform, which protects both of us.`,
     ``,
@@ -99,7 +101,13 @@ export function proposalDraft(job = {}, profile = {}, fit = { matchedSkills: [] 
 export function analyze(job = {}, profile = {}) {
   const flags = findRedFlags(job);
   const fit = fitScore(job, profile);
-  return { flags, fit, verdict: verdict(fit, flags), draft: proposalDraft(job, profile, fit) };
+  const v = verdict(fit, flags);
+  // A Skip verdict means save the bid, so drafting a proposal would
+  // contradict the advice. Drafts exist only for Bid and Bid with caution.
+  const skip = v.call === "Skip";
+  return { flags, fit, verdict: v,
+    draft: skip ? "" : proposalDraft(job, profile, fit),
+    draftNote: skip ? "No proposal draft for a Skip verdict. Skip means save your bid for a better match, so there is nothing to send." : "" };
 }
 
 export const SAMPLES = {

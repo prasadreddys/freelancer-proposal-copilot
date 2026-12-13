@@ -25,7 +25,8 @@ function run() {
     $("verdictReason").textContent = "Paste a job title or description, or load a sample.";
     $("fitTotal").textContent = "0";
     $("breakdown").innerHTML = ""; $("flags").innerHTML = "";
-    $("draft").value = ""; $("approved").checked = false;
+    $("draft").value = ""; $("draft").placeholder = "";
+    $("approved").checked = false; $("approved").disabled = false; $("polish").disabled = false;
     $("copy").disabled = true; $("copied").textContent = "";
     lastAnalysis = null; $("promptPreview").textContent = ""; $("polishStatus").textContent = "";
     return;
@@ -36,9 +37,12 @@ function run() {
   const profile = { name: $("name").value,
     skills: $("skills").value.split(","), rate: Math.max(0, Number($("rate").value) || 0) };
   const r = analyze(job, profile);
-  lastAnalysis = { job, profile, fit: r.fit, flags: r.flags };
-  $("promptPreview").textContent = buildPolishPrompt(job, profile, r.fit, r.flags, r.draft);
-  $("polishStatus").textContent = "";
+  const skip = r.verdict.call === "Skip";
+  lastAnalysis = { job, profile, fit: r.fit, flags: r.flags, verdict: r.verdict };
+  $("promptPreview").textContent = skip
+    ? "No AI prompt on a Skip verdict: there is no draft to polish."
+    : buildPolishPrompt(job, profile, r.fit, r.flags, r.draft);
+  $("polishStatus").textContent = skip ? r.draftNote : "";
   $("result").hidden = false;
   $("verdict").textContent = r.verdict.call;
   $("verdict").className = r.verdict.call === "Skip" ? "skip" : r.verdict.call === "Bid" ? "bid" : "caution";
@@ -50,9 +54,12 @@ function run() {
     `<li class="flag ${esc(f.severity)}"><strong>${esc(f.label)}</strong> (${esc(f.severity)}) - triggered by "${esc(f.phrase)}". ${esc(f.why)}</li>`).join("")
     : "<li>No red flags found. Still insist on a funded milestone.</li>";
   $("draft").value = r.draft;
+  $("draft").placeholder = skip ? r.draftNote : "";
   $("approved").checked = false;
+  $("approved").disabled = skip;
+  $("polish").disabled = skip;
   $("copy").disabled = true;
-  $("copied").textContent = "";
+  $("copied").textContent = skip ? "Skip verdict: no draft to copy. Save your bid." : "";
 }
 
 document.querySelectorAll("[data-sample]").forEach((b) =>
@@ -60,6 +67,9 @@ document.querySelectorAll("[data-sample]").forEach((b) =>
 $("analyze").addEventListener("click", run);
 $("polish").addEventListener("click", async () => {
   if (!lastAnalysis) { $("polishStatus").textContent = "Analyze a job first."; return; }
+  if (lastAnalysis.verdict && lastAnalysis.verdict.call === "Skip") {
+    $("polishStatus").textContent = "No draft to polish on a Skip verdict."; return;
+  }
   const prompt = buildPolishPrompt(lastAnalysis.job, lastAnalysis.profile,
     lastAnalysis.fit, lastAnalysis.flags, $("draft").value);
   $("promptPreview").textContent = prompt;
